@@ -1,0 +1,29 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --color-forest: #0c3220;
+  --color-leaf: #a9d84c;
+  --color-ink: #122019;
+  --color-quiet: #58645d;
+  --color-sand: #f5f3ee;
+  --color-line: #e3e1da;
+  --font-sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-heading: Montserrat, system-ui, sans-serif;
+}
+
+@layer base {
+  html { color-scheme: light; scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body { color: var(--color-ink); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  :is(h1, h2, h3) { font-family: var(--font-heading); font-weight: 700; line-height: 1.09; letter-spacing: -.024em; text-wrap: balance; }
+  :is(button, summary) { cursor: pointer; }
+  :focus-visible { outline: 3px solid #79a830; outline-offset: 4px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+}
+
+@layer components {
+  .shell { width: min(100% - max(36px, 8vw), 1104px); margin-inline: auto; }
+  .section-pad { padding-block: clamp(64px, 8vw, 112px); }
+  .section-title { font-size: clamp(28px, 3.8vw, 46px); }
+  .action { display: inline-flex; min-height: 52px; align-items: center; justify-content: center; gap: .6rem; padding: .5rem clamp(16px, 2.4vw, 26px); border-radius: 14px; font-weight: 700; text-align: center; }
+}
