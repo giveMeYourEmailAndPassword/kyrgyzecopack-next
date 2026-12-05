@@ -13,7 +13,13 @@
 }
 
 @layer base {
-  html { color-scheme: light; scroll-behavior: smooth; scroll-padding-top: 76px; }
+  html {
+    --hero-edge: #0a2c1d;
+    background: var(--hero-edge);
+    color-scheme: light;
+    scroll-behavior: smooth;
+    scroll-padding-top: 76px;
+  }
   body { color: var(--color-ink); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
   :is(h1, h2, h3) { font-family: var(--font-heading); font-weight: 700; line-height: 1.09; letter-spacing: -.024em; text-wrap: balance; }
   :is(button, summary) { cursor: pointer; }
@@ -22,6 +28,11 @@
 }
 
 @layer components {
+  .hero-surface {
+    background:
+      linear-gradient(var(--hero-edge), transparent 12%, transparent 85%, var(--hero-edge)),
+      radial-gradient(ellipse at 76% 34%, #1b5839 0%, var(--color-forest) 57%, #081f15 100%);
+  }
   .shell { width: min(100% - max(36px, 8vw), 1104px); margin-inline: auto; }
   .section-pad { padding-block: clamp(64px, 8vw, 112px); }
   .section-title { font-size: clamp(28px, 3.8vw, 46px); }

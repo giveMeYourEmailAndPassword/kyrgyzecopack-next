@@ -57,8 +57,8 @@ const questions = [
 export default function Home() {
   return <>
     <SiteHeader />
-    <main id="top">
-      <section className="overflow-hidden bg-[radial-gradient(ellipse_at_76%_34%,#1b5839_0%,#0c3220_57%,#081f15_100%)] pt-25 text-white min-[901px]:pt-35" aria-labelledby="main-heading">
+    <main id="top" className="bg-white">
+      <section className="hero-surface overflow-hidden pt-25 text-white min-[901px]:pt-35" aria-labelledby="main-heading">
         <div className="shell grid items-center gap-7 min-[901px]:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
           <div className="relative z-10 min-w-0 pb-0 min-[901px]:pb-14">
             <span className="inline-flex items-center gap-2 rounded-full bg-leaf/15 px-3.5 py-2 text-sm font-semibold text-[#c8ec7c]">
@@ -75,12 +75,12 @@ export default function Home() {
           </div>
           <HeroBags />
         </div>
-      </section>
-      <div aria-hidden="true" className="overflow-hidden bg-leaf px-[5vw] py-4 text-forest">
-        <div className="mx-auto flex w-max items-center gap-7 font-heading text-[clamp(14px,1.5vw,18px)] font-semibold">
-          {['Сделано в Кыргызстане', 'Крафт-бумага 115 г/м²', 'От 300 штук', 'Пакеты с логотипом', 'Поставки напрямую с производства'].map((item) => <span key={item} className="flex items-center gap-7 after:size-2 after:rounded-full after:bg-forest">{item}</span>)}
+        <div aria-hidden="true" className="overflow-hidden px-[5vw] py-4 text-[#c4d6ca]">
+          <div className="mx-auto flex w-max items-center gap-7 font-heading text-[clamp(14px,1.5vw,18px)] font-semibold">
+            {['Сделано в Кыргызстане', 'Крафт-бумага 115 г/м²', 'От 300 штук', 'Пакеты с логотипом', 'Поставки напрямую с производства'].map((item) => <span key={item} className="flex items-center gap-7 after:size-2 after:rounded-full after:bg-leaf/65">{item}</span>)}
+          </div>
         </div>
-      </div>
+      </section>
 
       <section id="sizes" className="section-pad shell">
         <SectionIntro label="Ассортимент" title="Четыре вида пакетов">Выберите пакет: модель покажет его настоящие пропорции. Размеры указаны в миллиметрах.</SectionIntro>
