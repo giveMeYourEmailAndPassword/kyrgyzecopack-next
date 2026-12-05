@@ -1,56 +1,59 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { instagramHref, phoneHref, phoneLabel, whatsappHref } from '../lib/catalog';
 
-export const navigation = [
+const navigation = [
   ['sizes', 'Размеры'], ['photos', 'Фото'], ['prices', 'Цены'], ['uses', 'Применение'],
   ['opt', 'Оптовикам'], ['real', 'Производство'], ['contacts', 'Контакты'],
 ] as const;
 
 const whatsapp = whatsappHref('Здравствуйте! Хочу узнать о крафт-пакетах Кыргыз Эко Пак.');
 
-export function ContactIcon({ name }: { name: 'phone' | 'instagram' }) {
-  return <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    {name === 'phone' ? <path d="M7.5 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-2.5L16 14l-2 2c-2.7-1.2-4.8-3.3-6-6l2-2-2.5-5Z" /> : <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17 7h.01" /></>}
-  </svg>;
-}
-
-export function Brand() {
-  return <a href="#top" className="inline-flex min-w-0 items-center gap-3">
-    <img src="/assets/logo.png" width="46" height="46" alt="" className="size-10 shrink-0 rounded-full sm:size-[46px]" />
-    <span className="leading-tight"><strong className="block font-heading text-[clamp(13px,3.5vw,16px)] font-semibold">Кыргыз Эко Пак</strong><small className="mt-0.5 block text-[11.5px] opacity-75">KyrgyzEcoPack</small></span>
-  </a>;
-}
+const phoneIcon = <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" /></svg>;
 
 export function SiteHeader() {
   const [onWhite, setOnWhite] = useState(false);
+  const menu = useRef<HTMLElement>(null);
   useEffect(() => {
-    const update = () => setOnWhite(window.scrollY > 38);
+    const update = () => setOnWhite(window.scrollY > 40);
     update();
     window.addEventListener('scroll', update, { passive: true });
     return () => window.removeEventListener('scroll', update);
   }, []);
 
+  useEffect(() => {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        entry.target.setAttribute('data-visible', '');
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: .12, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.rv').forEach(node => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
+
   return <>
-    <header className={`fixed inset-x-0 top-0 z-30 transition-colors ${onWhite ? 'bg-white/95 text-ink shadow-[0_1px_0_var(--color-line)] backdrop-blur-md' : 'text-white'}`}>
-      <div className="shell flex h-[76px] items-center justify-between gap-2 sm:gap-5">
-        <Brand />
-        <nav aria-label="Меню" className="hidden items-center gap-5 text-[15px] font-semibold min-[1180px]:flex">
-          {navigation.map(([id, title]) => <a className="hover:underline" key={id} href={`#${id}`}>{title}</a>)}
-        </nav>
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <a aria-label="Instagram" href={instagramHref} target="_blank" rel="noreferrer" className="grid size-10 place-items-center rounded-xl border border-current"><ContactIcon name="instagram" /></a>
-          <a aria-label={`Отдел продаж: ${phoneLabel}`} href={phoneHref} className="flex items-center gap-2.5 font-bold leading-tight">
-            <span className="grid size-10 place-items-center rounded-xl bg-leaf text-forest"><ContactIcon name="phone" /></span>
-            <span className="hidden min-[561px]:block">{phoneLabel}<small className="mt-1 block text-[11px] opacity-70">Отдел продаж</small></span>
-          </a>
+    <header id="hdr" className={onWhite ? 'solid' : undefined}>
+      <div className="wrap">
+        <a className="brand" href="#top"><img src="/assets/logo.png" alt="Логотип Кыргыз Эко Пак" /><span><b>Кыргыз Эко Пак</b><small>KyrgyzEcoPack</small></span></a>
+        <nav aria-label="Меню">{navigation.map(([id, title]) => <a key={id} href={`#${id}`}>{title}</a>)}</nav>
+        <div className="header-actions">
+          <a className="ig" aria-label="Instagram kyrgyzecopack" href={instagramHref} target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg></a>
+          <a className="hp" aria-label={`Отдел продаж: ${phoneLabel}`} href={phoneHref}><span>{phoneIcon}</span><div>{phoneLabel}<small>Отдел продаж</small></div></a>
+          <button className="menu-toggle" type="button" popoverTarget="section-menu" aria-label="Меню разделов">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+          </button>
         </div>
       </div>
+      <nav ref={menu} id="section-menu" popover="auto" aria-label="Разделы сайта">
+        {navigation.map(([id, title]) => <a key={id} href={`#${id}`} onClick={() => menu.current?.hidePopover()}>{title}</a>)}
+        <a href={instagramHref} target="_blank" rel="noreferrer">Instagram @kyrgyzecopack</a>
+      </nav>
     </header>
-    <aside aria-label="Быстрая связь" className="fixed inset-x-2.5 bottom-[max(10px,env(safe-area-inset-bottom))] z-40 grid grid-cols-2 gap-2 min-[701px]:hidden">
-      <a href={phoneHref} className="action bg-forest text-white shadow-lg"><ContactIcon name="phone" />Позвонить</a>
-      <a href={whatsapp} target="_blank" rel="noreferrer" className="action bg-leaf text-forest shadow-lg">WhatsApp</a>
+    <aside aria-label="Быстрая связь" className="mbar">
+      <a href={phoneHref}>{phoneIcon}Позвонить</a>
+      <a href={whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>
     </aside>
   </>;
 }

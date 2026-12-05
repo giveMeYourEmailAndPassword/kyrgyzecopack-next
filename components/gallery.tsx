@@ -6,7 +6,6 @@ type Group = 'handles' | 'plain';
 const filters: { id: Group; title: string }[] = [{ id: 'handles', title: 'С ручками' }, { id: 'plain', title: 'Без ручек' }];
 const viewNames = { overview: 'Общий вид', front: 'Спереди', side: 'Сбоку', detail: 'Деталь' };
 const angles = ['overview', 'front', 'side', 'detail'] as const;
-const dialogButton = 'absolute grid size-11 place-items-center rounded-xl bg-white text-2xl font-bold text-forest hover:bg-leaf';
 
 export function ProductGallery() {
   const [group, setGroup] = useState<Group>('handles');
@@ -37,23 +36,24 @@ export function ProductGallery() {
   }
 
   return <>
-    <div role="group" aria-label="Виды фотографий" className="mb-5 inline-flex gap-1 rounded-[14px] border border-line bg-[#eeeae2] p-1">
-      {filters.map(({ id, title }) => <button key={id} type="button" aria-pressed={group === id} onClick={() => setGroup(id)} className={`min-h-11 rounded-[10px] px-4 text-sm font-bold ${group === id ? 'bg-white shadow-sm' : 'hover:bg-white/60'}`}>{title}</button>)}
+    <div className="head rv">
+      <div><div className="tag"><i />Фото пакетов</div><h2>Пакеты крупным планом</h2><p className="lead">Плотная крафт-бумага 115 г/м², аккуратные сгибы и устойчивое прямоугольное дно. Нажмите на фото, чтобы увеличить.</p></div>
+      <div role="group" aria-label="Виды фотографий" className="gtabs">
+        {filters.map(({ id, title }) => <button key={id} type="button" aria-pressed={group === id} onClick={() => setGroup(id)} className={group === id ? 'on' : undefined}>{title}</button>)}
+      </div>
     </div>
-    <div className="grid grid-cols-2 gap-2.5 min-[801px]:grid-cols-4 min-[801px]:gap-4">
-      {photos.map(({ src, label }, i) => <button key={src} type="button" onClick={(event) => openPhoto(event, i)} aria-label={`Открыть фото: ${label}`} className="group relative aspect-square overflow-hidden rounded-2xl bg-[#e8e2d7] sm:rounded-[20px]">
-        <img src={src} alt={`Крафт-пакет ${description}: ${label.toLowerCase()}`} width="560" height="560" className="size-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-105" />
-        <span className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] rounded-lg bg-white/95 px-2 py-1 text-left text-xs font-bold text-ink sm:bottom-3 sm:left-3 sm:px-2.5 sm:text-sm">{label}</span>
+    <div className="rv"><div key={group} className="gal on">
+      {photos.map(({ src, label }, i) => <button key={src} type="button" onClick={(event) => openPhoto(event, i)} aria-label={`Открыть фото: ${label}`}>
+        <img src={src} alt={`Крафт-пакет ${description}: ${label.toLowerCase()}`} width="560" height="560" loading="lazy" decoding="async" />
+        <span>{label}</span>
       </button>)}
-    </div>
-    <dialog ref={dialog} aria-labelledby="photo-caption" onKeyDown={handleKeys} onClose={() => trigger.current?.focus()} onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }} className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-3 text-center text-white backdrop:bg-[#081a11]/95 open:grid open:place-items-center">
-      <figure className="grid max-h-full max-w-full place-items-center gap-2">
-        <img src={current.src} alt={`Крафт-пакет ${description}: ${current.label.toLowerCase()}`} className="max-h-[76dvh] max-w-full rounded-2xl object-contain sm:max-w-[min(86vw,900px)]" />
-        <figcaption id="photo-caption" aria-live="polite" className="font-semibold">{current.label} · {description}</figcaption>
-      </figure>
-      <button autoFocus type="button" aria-label="Закрыть фото" onClick={() => dialog.current?.close()} className={`${dialogButton} right-3 top-3 sm:right-5 sm:top-5`}>×</button>
-      <button type="button" aria-label="Предыдущее фото" onClick={() => move(-1)} className={`${dialogButton} left-3 top-1/2 -translate-y-1/2 sm:left-5`}>‹</button>
-      <button type="button" aria-label="Следующее фото" onClick={() => move(1)} className={`${dialogButton} right-3 top-1/2 -translate-y-1/2 sm:right-5`}>›</button>
+    </div></div>
+    <dialog ref={dialog} aria-labelledby="photo-caption" onKeyDown={handleKeys} onClose={() => trigger.current?.focus()} onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }} className="lb">
+      <img src={current.src} alt={`Крафт-пакет ${description}: ${current.label.toLowerCase()}`} loading="lazy" />
+      <button autoFocus type="button" aria-label="Закрыть фото" onClick={() => dialog.current?.close()} className="x">×</button>
+      <button type="button" aria-label="Предыдущее фото" onClick={() => move(-1)} className="pv">‹</button>
+      <button type="button" aria-label="Следующее фото" onClick={() => move(1)} className="nx2">›</button>
+      <p id="photo-caption" aria-live="polite">{current.label} · {description}</p>
     </dialog>
   </>;
 }

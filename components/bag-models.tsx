@@ -1,91 +1,93 @@
 'use client';
 
-import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { dimensions, formatNumber, products, tiers, type Product } from '../lib/catalog';
-import styles from './bag-models.module.css';
-import { bagViews, useBagCamera, useBagDrag } from './use-bag-motion';
+import { animateStage, bagViews, useBagCamera, useBagDrag } from './use-bag-motion';
 
-const faces = ['back', 'left', 'right', 'base', 'front'] as const;
-const rope = 'M21 99V53C21 24 31 9 50 9s29 15 29 44v46';
+const rope = 'M22 100V48C22 2 78 2 78 48V100';
 const heroModels = [
-  { product: products[0], yaw: -34 }, { product: products[2], yaw: -22, logo: true }, { product: products[3], yaw: -12 },
+  { product: products[0], slot: 'a', yaw: -34 }, { product: products[2], slot: 'b', yaw: -22, logo: true }, { product: products[3], slot: 'c', yaw: -12 },
 ];
 
-function PaperBag({ product, yaw = 0, logo = false }: { product: Product; yaw?: number; logo?: boolean }) {
-  const properties = {
-    '--bag-height': product.height, '--bag-width': product.width, '--bag-depth': product.depth,
-    '--bag-yaw': `${yaw}deg`,
-  } as CSSProperties;
+function Handle({ side }: { side: 'hf' | 'hb' }) {
+  return <svg className={`hd ${side}`} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <path d={rope} fill="none" stroke="#8f6741" strokeWidth="7" vectorEffect="non-scaling-stroke" />
+    <path d={rope} fill="none" stroke="#cfa673" strokeWidth="5.6" vectorEffect="non-scaling-stroke" />
+    <path d="M22.6 100V48C22.6 4 77.4 4 77.4 48V100" fill="none" stroke="#f0d9b2" strokeOpacity=".75" strokeWidth="1.3" vectorEffect="non-scaling-stroke" />
+  </svg>;
+}
 
-  return <div aria-hidden="true" className={styles.model} style={properties} data-handles={product.handles}>
-    <span className={styles.shadow} />
-    {faces.map((side) => <span key={`inside-${side}`} className={`${styles.paper} ${styles[side]}`} data-lining />)}
-    {faces.map((side) => <span key={side} className={`${styles.paper} ${styles[side]}`}>
-      {logo && side === 'front' && <span className={styles.imprint}><img alt="" src="/assets/bag-logo.png" /><span>Кыргыз Эко Пак</span></span>}
-    </span>)}
-    {(['rear', 'near'] as const).map((side) => <svg key={side} className={`${styles.handle} ${styles[side]}`} viewBox="0 0 100 100" fill="none" preserveAspectRatio="none">
-      <path d={rope} stroke="#8e6640" strokeWidth="7.2" vectorEffect="non-scaling-stroke" />
-      <path d={rope} stroke="#cca371" strokeWidth="5.5" vectorEffect="non-scaling-stroke" />
-      <path d={rope} transform="translate(.6 -1.2)" stroke="#f2d9b1" strokeOpacity=".78" strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
-    </svg>)}
+function PaperBag({ product, logo }: { product: Product; logo?: boolean }) {
+  return <div aria-hidden="true" className={product.handles ? 'bag' : 'bag noh'} style={{ '--h': product.height, '--w': product.width, '--d': product.depth } as CSSProperties}>
+    <i className="sh" style={{ opacity: 'var(--shadow-opacity, 1)' }} />
+    <i className="face bt" /><i className="face bti" /><i className="face bki" /><i className="face lfi" /><i className="face rti" /><i className="face fri" />
+    <Handle side="hb" /><i className="face bk" /><i className="face lf" /><i className="face rt" /><Handle side="hf" />
+    <i className="face fr">{logo && <span className="print"><img alt="" src="/assets/bag-logo.png" /><b>Кыргыз Эко Пак</b></span>}</i>
   </div>;
 }
 
 export function HeroBags() {
   const stage = useRef<HTMLDivElement>(null);
   const angle = useRef(0);
-  const drag = useBagDrag((x) => {
-    angle.current += x * .5;
-    stage.current!.style.setProperty('--track-yaw', `${angle.current}deg`);
-  });
+  function rotate(delta: number) {
+    angle.current += delta;
+    stage.current!.style.setProperty('--drag-yaw', `${angle.current}deg`);
+  }
+  const drag = useBagDrag(dx => rotate(dx * .5));
+  useEffect(() => {
+    const slots = Array.from(stage.current!.querySelectorAll<HTMLElement>('.slot'), (el, i) => ({
+      el, base: heroModels[i].yaw, phase: Math.random() * 6,
+    }));
+    return animateStage(stage.current!, now => {
+      for (const { el, base, phase } of slots) el.style.setProperty('--sway', `${base + 16 * Math.sin(now * .0006 + phase)}deg`);
+    }, () => {
+      for (const { el, base } of slots) el.style.setProperty('--sway', `${base}deg`);
+    });
+  }, []);
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
-    angle.current += event.key === 'ArrowLeft' ? -12 : 12;
-    event.currentTarget.style.setProperty('--track-yaw', `${angle.current}deg`);
+    rotate(event.key === 'ArrowLeft' ? -12 : 12);
   }
 
-  return <div ref={stage} role="group" aria-label="3D-модели пакетов — перетащите или используйте стрелки" tabIndex={0} {...drag} onKeyDown={onKeyDown} className={styles.hero}>
-    {heroModels.map(({ product, yaw, logo }, i) => <div key={product.id} className={styles.display} data-position={i}>
-      <PaperBag product={product} yaw={yaw} logo={logo} />
-    </div>)}
-    <div className={`${styles.chip} ${styles.smallChip}`}><b>{dimensions(products[0])}</b><small>Маленький</small></div>
-    <div className={`${styles.chip} ${styles.largeChip}`}><b>{dimensions(products[3])}</b><small>Большой</small></div>
-    <div className={`${styles.chip} ${styles.logoChip}`}><b>Логотип — по запросу</b><small>Обсуждается индивидуально</small></div>
-    <p className="pointer-events-none absolute bottom-[3%] right-[2%] text-sm text-[#bbcebf]"><span aria-hidden="true" className="mr-1">‹ ›</span> Потяните, чтобы повернуть</p>
+  return <div ref={stage} id="heroStage" className="stage" role="group" aria-label="3D-модели пакетов — перетащите или используйте стрелки" tabIndex={0} {...drag} onKeyDown={onKeyDown}>
+    {heroModels.map(({ product, yaw, slot, logo }) => <div key={slot} className={`slot ${slot}`} style={{ '--ry': `calc(var(--drag-yaw, 0deg) + var(--sway, ${yaw}deg))` } as CSSProperties}><PaperBag product={product} logo={logo} /></div>)}
+    <div className="chip c1">{dimensions(products[0])}<small>маленький</small></div>
+    <div className="chip c2">{dimensions(products[3])}<small>большой</small></div>
+    <div className="chip c3">Логотип — по запросу<small>обсуждается индивидуально</small></div>
+    <div className="drag"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" /></svg>Потяните, чтобы повернуть</div>
   </div>;
 }
 
 export function ProductConfigurator() {
   const [product, setProduct] = useState(products[2]);
-  const { surface, controls, viewIndex, aim } = useBagCamera();
+  const { surface, controls, viewIndex, aim, changeSize } = useBagCamera();
 
-  return <div className="grid items-start gap-5 min-[901px]:grid-cols-[minmax(0,1.34fr)_minmax(0,1fr)]">
-    <div className={styles.stage}>
-      <div ref={surface} role="group" aria-label="Вращение модели пакета" {...controls} className={styles.surface}>
-        <PaperBag product={product} />
+  return <div className="cfg">
+    <div id="cfgStage" ref={surface} className="cstage rv" role="group" aria-label="Вращение модели пакета" {...controls}>
+      <div className="hint">Крутите пальцем во все стороны</div>
+      <div className="views" role="group" aria-label="Вид пакета">
+        {bagViews.map(({ label }, i) => <button key={label} type="button" aria-pressed={viewIndex === i} onClick={() => aim(i)} className={viewIndex === i ? 'on' : undefined}>{label}</button>)}
       </div>
-      <p className="pointer-events-none absolute inset-x-3 top-3 text-center text-xs font-semibold text-quiet sm:text-sm">Крутите пальцем во все стороны</p>
-      <div role="group" aria-label="Вид пакета" className="absolute inset-x-2 top-10 flex flex-wrap justify-center gap-1.5 sm:gap-2">
-        {bagViews.map(({ label }, i) => <button key={label} type="button" aria-pressed={viewIndex === i} onClick={() => aim(i)} className={`rounded-[10px] px-2 py-2 text-xs font-bold shadow-sm sm:px-3.5 sm:text-sm ${viewIndex === i ? 'bg-forest text-white' : 'bg-white text-ink hover:bg-[#edf5e2]'}`}>{label}</button>)}
-      </div>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-2 bottom-3 flex flex-wrap justify-center gap-1.5 text-xs font-bold text-forest sm:gap-3 sm:text-sm">
-        <span className="rounded-full bg-white/90 px-2 py-0.5">Высота {product.height} мм</span><span className="rounded-full bg-white/90 px-2 py-0.5">Ширина {product.width} мм</span><span className="rounded-full bg-white/90 px-2 py-0.5">Глубина {product.depth} мм</span>
-      </div>
+      <div id="cfgBag"><PaperBag product={product} /></div>
+      <div className="rotation-surface" aria-hidden="true" />
+      <div className="dim dh"><small>Высота</small>{product.height} мм</div>
+      <div className="dim dd"><small>Глубина</small>{product.depth} мм</div>
+      <div className="dbar"><div className="dim dw"><small>Ширина</small>{product.width} мм</div><div className="dim dp"><small>Плотность</small>115 г/м²</div></div>
     </div>
-    <div className="min-w-0 rounded-[26px] border border-line bg-white p-4 sm:p-6">
-      <div role="group" aria-label="Вариант пакета" className="grid grid-cols-2 gap-1.5 rounded-2xl bg-sand p-1.5">
-        {products.map((item) => <button type="button" key={item.id} aria-pressed={item.id === product.id} onClick={() => setProduct(item)} className={`rounded-xl px-2 py-2 text-sm font-bold ${item.id === product.id ? 'bg-forest text-white' : 'text-ink hover:bg-white'}`}>{item.name}</button>)}
+    <div className="rv" style={{ '--dl': '.1s' } as CSSProperties}>
+      <div className="tabs" role="group" aria-label="Вариант пакета">
+        {products.map(item => <button key={item.id} type="button" aria-pressed={item === product} className={item === product ? 'on' : undefined} onClick={() => { setProduct(item); changeSize(); }}>
+          <b>{item.name.split(' ')[0]}</b><span>{item.handles ? 'с ручками' : 'без ручек'}</span>
+        </button>)}
       </div>
-      <div className="mt-5" aria-live="polite"><p className="mb-1 text-xs font-bold text-quiet">Плотность 115 г/м²</p><h3 className="text-[clamp(22px,3.2vw,30px)]">{product.name}</h3><p className="mt-2 text-sm text-quiet">{product.description}</p></div>
-      <dl className="mt-4 grid grid-cols-3 gap-1.5 rounded-2xl bg-sand p-2.5 text-center sm:gap-2">
-        {([['Высота', product.height], ['Ширина', product.width], ['Глубина', product.depth]] as const).map(([label, value]) => <div key={label} className="min-w-0 rounded-lg bg-white px-1 py-1.5"><dt className="text-xs text-quiet">{label}</dt><dd className="text-sm font-bold">{value} мм</dd></div>)}
-      </dl>
-      <p className="mt-3 text-sm text-quiet"><b className="text-ink">Подходит для:</b> {product.use}</p>
-      <dl className="mt-3 divide-y divide-line border-t border-line text-sm">
-        {tiers.map(({ name, range }, i) => <div key={name} className="flex items-center justify-between gap-2 py-2"><dt>{name}<small className="block text-quiet">{range}</small></dt><dd className="shrink-0 font-bold text-forest">{formatNumber(product.prices[i], 1)} сом</dd></div>)}
-      </dl>
+      <div className="pcard">
+        <h3 aria-live="polite">{product.name}</h3><div className="meta">{product.description}</div>
+        <div className="spec">{[['Высота',product.height],['Ширина',product.width],['Глубина',product.depth]].map(([name, value]) => <div key={name}><small>{name}</small><b>{value} мм</b></div>)}</div>
+        <div className="tiers">{tiers.map(({ name, range }, i) => <div key={name}><span>{name}<small>{range}</small></span><b>{formatNumber(product.prices[i], 1)} сом</b></div>)}</div>
+        <p className="meta" style={{ margin: 0 }}><b style={{ color: 'var(--ink)' }}>Подходит для:</b> {product.use}</p>
+      </div>
     </div>
   </div>;
 }
