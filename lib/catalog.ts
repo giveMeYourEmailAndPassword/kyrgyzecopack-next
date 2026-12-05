@@ -28,10 +28,7 @@ export const tiers = [
   { name: 'Крупный опт', range: 'от 35 000 шт', min: 35000 },
 ] as const;
 
-export const phoneLabel = '0507 88 99 55';
-const phone = '996507889955';
-export const phoneHref = `tel:+${phone}`;
-export const instagramHref = 'https://www.instagram.com/kyrgyzecopack/';
+export type Sales = { phone: string; phoneLabel: string; phoneHref: string; instagram: string; instagramHref: string };
 
 const integerFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
 const decimalFormat = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -46,6 +43,6 @@ export function dimensions({ height, width, depth }: Product): string {
   return `${height}×${width}×${depth}`;
 }
 
-export function whatsappHref(message: string): string {
+export function whatsappHref(message: string, phone: string): string {
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }

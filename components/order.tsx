@@ -1,7 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
-import { dimensions, formatNumber, phoneHref, phoneLabel, products, tiers, whatsappHref } from '../lib/catalog';
+import { dimensions, formatNumber, tiers, whatsappHref, type Product, type Sales } from '../lib/catalog';
+import { trackOrderIntent } from './site-analytics';
+
+type OrderProps = { products: Product[]; sales: Sales };
 
 const presets = [300, 1000, 3000, 10000, 35000, 100000];
 const minimum = tiers[0].min;
@@ -9,11 +12,6 @@ const sliderMax = 150000;
 const sliderSteps = 1000;
 const sliderSpan = Math.log(sliderMax / minimum);
 
-const priceCards = tiers.map(({ name, range }, index) => <>
-  {index === 2 && <span className="badge">Лучшая цена</span>}
-  <div className="tn">{name}</div><div className="tq">{range}</div>
-  <ul>{products.map(p => <li key={p.id}>{p.shortName}<b>{formatNumber(p.prices[index], 1)} сом</b></li>)}</ul>
-</>);
 
 function AnimatedSum({ value, formatted }: { value: number; formatted: string }) {
   const amount = useRef<HTMLSpanElement>(null);
@@ -39,7 +37,7 @@ function AnimatedSum({ value, formatted }: { value: number; formatted: string })
   return <><span ref={amount} aria-hidden="true">{formatted}</span><span className="visually-hidden">{formatted}</span></>;
 }
 
-export function OrderCalculator() {
+export function OrderCalculator({ products, sales: {phone, phoneHref, phoneLabel} }: OrderProps) {
   const [productIndex, setProductIndex] = useState(2);
   const [rawQuantity, setRawQuantity] = useState('1000');
   const product = products[productIndex];
@@ -61,7 +59,11 @@ export function OrderCalculator() {
 
   return <>
     <div className="pgrid">
-      {priceCards.map((card, i) => <article key={tiers[i].name} aria-current={validQuantity && i === tierIndex ? 'true' : undefined} className={`tier rv${i === 2 ? ' best' : ''}${validQuantity && i === tierIndex ? ' on' : ''}`} style={{ '--dl': `${i * .08}s` } as CSSProperties}>{card}</article>)}
+      {tiers.map(({name,range},i) => <article key={name} aria-current={validQuantity && i === tierIndex ? 'true' : undefined} className={`tier rv${i === 2 ? ' best' : ''}${validQuantity && i === tierIndex ? ' on' : ''}`} style={{ '--dl': `${i * .08}s` } as CSSProperties}>
+        {i === 2 && <span className="badge">Лучшая цена</span>}
+        <div className="tn">{name}</div><div className="tq">{range}</div>
+        <ul>{products.map(p => <li key={p.id}>{p.shortName}<b>{formatNumber(p.prices[i], 1)} сом</b></li>)}</ul>
+      </article>)}
     </div>
     <div className="calc rv" aria-labelledby="calculator-heading">
       <div>
@@ -90,14 +92,14 @@ export function OrderCalculator() {
         <div className="sum" role="status">{formattedSum !== null ? <><AnimatedSum value={sum!} formatted={formattedSum} /> сом</> : 'от 300 шт'}</div>
         <div className="per">{validQuantity ? `${product.name} × ${formatNumber(quantity)} шт` : quantity < minimum ? 'Минимальный заказ — 300 пакетов' : 'Введите целое количество в допустимом диапазоне'}</div>
         <div className="nx">{validQuantity && (nextTier ? `До цены «${nextTier.name}» осталось ${formatNumber(nextTier.min - quantity)} шт — тогда пакет будет стоить ${formatNumber(product.prices[tierIndex + 1], 1)} сом вместо ${formattedUnit} сом.` : 'Лучшая цена. Готовы обсудить долгосрочное сотрудничество.')}</div>
-        <a className="btn b-lime" href={whatsappHref(message)} target="_blank" rel="noreferrer">{validQuantity ? 'Заказать в WhatsApp' : 'Уточнить в WhatsApp'}</a>
+        <a data-wa="calculator" className="btn b-lime" href={whatsappHref(message,phone)} target="_blank" rel="noreferrer">{validQuantity ? 'Заказать в WhatsApp' : 'Уточнить в WhatsApp'}</a>
         <div className="note">Предварительный расчёт. Итоговую сумму подтвердит отдел продаж: <a href={phoneHref}>{phoneLabel}</a>.</div>
       </div>
     </div>
   </>;
 }
 
-export function ContactForm() {
+export function ContactForm({ products, sales: {phone, phoneLabel} }: OrderProps) {
   const [preparedLink, setPreparedLink] = useState<string>();
 
   function prepareOrder(event: FormEvent<HTMLFormElement>) {
@@ -111,7 +113,8 @@ export function ContactForm() {
     for (const [name, value] of fields) {
       if (typeof value === 'string' && value.trim()) message.push(`${name}: ${value.trim()}`);
     }
-    const href = whatsappHref(message.join('\n'));
+    const href = whatsappHref(message.join('\n'),phone);
+    trackOrderIntent();
     setPreparedLink(href);
     window.open(href, '_blank', 'noopener,noreferrer');
   }
@@ -134,6 +137,6 @@ export function ContactForm() {
       <div className="fld full"><label htmlFor="fM">Комментарий</label><textarea id="fM" name="comment" placeholder="Сроки, регулярность поставок, пожелания" /></div>
     </div>
     <button type="submit" className="btn b-dark">Отправить заявку</button>
-    {preparedLink && <div role="status" className="ok">Если WhatsApp не открылся, <a href={preparedLink} target="_blank" rel="noreferrer">откройте заявку по ссылке</a>.</div>}
+    {preparedLink && <div role="status" className="ok">Если WhatsApp не открылся, <a data-wa="retry" href={preparedLink} target="_blank" rel="noreferrer">откройте заявку по ссылке</a>.</div>}
   </form>;
 }

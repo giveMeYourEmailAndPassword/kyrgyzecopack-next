@@ -60,8 +60,8 @@ export function HeroBags() {
   </div>;
 }
 
-export function ProductConfigurator() {
-  const [product, setProduct] = useState(products[2]);
+export function ProductConfigurator({ catalog }: { catalog: Product[] }) {
+  const [product, setProduct] = useState(catalog[2]);
   const { surface, controls, viewIndex, aim, changeSize } = useBagCamera();
 
   return <div className="cfg">
@@ -78,8 +78,8 @@ export function ProductConfigurator() {
     </div>
     <div className="rv" style={{ '--dl': '.1s' } as CSSProperties}>
       <div className="tabs" role="group" aria-label="Вариант пакета">
-        {products.map(item => <button key={item.id} type="button" aria-pressed={item === product} className={item === product ? 'on' : undefined} onClick={() => { setProduct(item); changeSize(); }}>
-          <b>{item.name.split(' ')[0]}</b><span>{item.handles ? 'с ручками' : 'без ручек'}</span>
+        {catalog.map(item => <button key={item.id} type="button" aria-pressed={item === product} className={item === product ? 'on' : undefined} onClick={() => { setProduct(item); changeSize(); }}>
+          <b>{item.name.replace(/ (?:без ручек|с ручками)$/, '')}</b><span>{item.handles ? 'с ручками' : 'без ручек'}</span>
         </button>)}
       </div>
       <div className="pcard">

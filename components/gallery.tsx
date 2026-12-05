@@ -4,23 +4,18 @@ import { useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 
 type Group = 'handles' | 'plain';
 const filters: { id: Group; title: string }[] = [{ id: 'handles', title: 'С ручками' }, { id: 'plain', title: 'Без ручек' }];
-const viewNames = { overview: 'Общий вид', front: 'Спереди', side: 'Сбоку', detail: 'Деталь' };
-const angles = ['overview', 'front', 'side', 'detail'] as const;
 
-export function ProductGallery() {
+export function ProductGallery({ images }: { images: Record<Group, {src:string; label:string}[]> }) {
   const [group, setGroup] = useState<Group>('handles');
   const [active, setActive] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const photos = angles.map((angle) => ({
-    src: `/assets/${group}-${angle}.jpg`,
-    label: angle === 'detail' ? group === 'handles' ? 'Кручёные ручки' : 'Край пакета' : viewNames[angle],
-  }));
+  const photos = images[group];
   const description = group === 'handles' ? 'с ручками' : 'без ручек';
   const current = photos[active];
 
   function move(direction: number) {
-    setActive((index) => (index + direction + angles.length) % angles.length);
+    setActive((index) => (index + direction + photos.length) % photos.length);
   }
 
   function handleKeys(event: KeyboardEvent<HTMLDialogElement>) {
