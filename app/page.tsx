@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { HeroBags, ProductConfigurator } from '../components/bag-models';
+import { FeatureMarquee } from '../components/feature-marquee';
 import { OrderCalculator, ContactForm } from '../components/order';
 import { ProductGallery } from '../components/gallery';
 import { Brand, ContactIcon, SiteHeader } from '../components/site-header';
@@ -75,11 +76,7 @@ export default function Home() {
           </div>
           <HeroBags />
         </div>
-        <div aria-hidden="true" className="overflow-hidden px-[5vw] py-4 text-[#c4d6ca]">
-          <div className="mx-auto flex w-max items-center gap-7 font-heading text-[clamp(14px,1.5vw,18px)] font-semibold">
-            {['Сделано в Кыргызстане', 'Крафт-бумага 115 г/м²', 'От 300 штук', 'Пакеты с логотипом', 'Поставки напрямую с производства'].map((item) => <span key={item} className="flex items-center gap-7 after:size-2 after:rounded-full after:bg-leaf/65">{item}</span>)}
-          </div>
-        </div>
+        <FeatureMarquee />
       </section>
 
       <section id="sizes" className="section-pad shell">
