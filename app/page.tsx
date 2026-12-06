@@ -4,7 +4,7 @@ import { FeatureMarquee } from '../components/feature-marquee';
 import { OrderCalculator, ContactForm } from '../components/order';
 import { ProductGallery } from '../components/gallery';
 import { SiteHeader } from '../components/site-header';
-import { formatNumber, whatsappHref } from '../lib/catalog';
+import { formatNumber, tiers, whatsappHref } from '../lib/catalog';
 import { loadContent } from '../lib/content';
 import { defaultFaq, photoAngles } from '../lib/content-fields';
 import { SiteAnalytics } from '../components/site-analytics';
@@ -109,7 +109,7 @@ export default async function Home() {
         </div>
         <div className="rv" style={{ "--dl": ".1s" } as CSSProperties}>
           <div className="big">{minPrice} <small>сом за пакет</small></div>
-          <p style={{ color: "#a9c3b0", margin: "8px 0 22px" }}>минимальная цена при заказе от 35 000 шт</p>
+          <p style={{ color: "#a9c3b0", margin: "8px 0 22px" }}>минимальная цена при заказе {tiers[1].range}</p>
           <div className="wlist">
             <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 7h18M3 12h18M3 17h12"/></svg><div><b>Регулярные поставки</b><span>График и объёмы обсуждаем под ваш спрос</span></div></div>
             <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg><div><b>Пакеты с вашим логотипом</b><span>Нанесение обсуждается индивидуально</span></div></div>

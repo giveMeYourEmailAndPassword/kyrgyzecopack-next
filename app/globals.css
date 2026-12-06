@@ -177,19 +177,14 @@ header.solid nav a:hover{color:var(--forest3)}
 
 /* ===== prices ===== */
 .prices{background:var(--alt)}
-.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.tier{background:#fff;border-radius:24px;padding:26px;border:2px solid transparent;transition:border-color .3s,transform .3s,box-shadow .3s;position:relative}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tier{background:#fff;border-radius:24px;padding:26px;border:2px solid transparent;transition:border-color .3s,transform .3s,box-shadow .3s}
 .tier.on{border-color:var(--forest);transform:translateY(-4px);box-shadow:0 24px 50px -30px rgba(12,50,32,.6)}
 .tier .tn{font-family:var(--h1);font-weight:600;font-size:21px}
 .tier .tq{font-size:14.5px;color:var(--muted);margin:4px 0 18px;font-weight:600}
 .tier ul{list-style:none}
 .tier li{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:15px}
 .tier li b{font-weight:800;white-space:nowrap}
-.tier.best{background:var(--forest);color:#fff}
-.tier.best .tq{color:#a9c3b0}
-.tier.best li{border-color:rgba(255,255,255,.14)}
-.tier.best.on{border-color:var(--lime)}
-.badge{position:absolute;top:22px;right:22px;background:var(--lime);color:var(--forest);font-size:12.5px;font-weight:800;padding:5px 10px;border-radius:99px}
 .calc{margin-top:22px;background:#fff;border-radius:28px;padding:clamp(20px,3vw,34px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
 .calc h3{font-size:22px;margin-bottom:18px}
 .fld{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}

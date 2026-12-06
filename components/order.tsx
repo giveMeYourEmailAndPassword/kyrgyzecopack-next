@@ -42,7 +42,7 @@ export function OrderCalculator({ products, sales: {phone, phoneHref, phoneLabel
   const [rawQuantity, setRawQuantity] = useState('1000');
   const product = products[productIndex];
   const quantity = Number(rawQuantity);
-  const tierIndex = quantity >= tiers[2].min ? 2 : quantity >= tiers[1].min ? 1 : 0;
+  const tierIndex = quantity >= tiers[1].min ? 1 : 0;
   const tier = tiers[tierIndex];
   const unit = product.prices[tierIndex];
   const validQuantity = rawQuantity !== '' && quantity >= minimum && Number.isSafeInteger(quantity) && Number.isSafeInteger(Math.round(unit * 10) * quantity);
@@ -51,7 +51,6 @@ export function OrderCalculator({ products, sales: {phone, phoneHref, phoneLabel
   const formattedSum = sum === null ? null : formatNumber(sum, Number.isInteger(sum) ? 0 : 1);
   const sliderQuantity = Math.min(sliderMax, Math.max(minimum, quantity || minimum));
   const sliderValue = Math.round(sliderSteps * Math.log(sliderQuantity / minimum) / sliderSpan);
-  const nextTier = tierIndex < 2 ? tiers[tierIndex + 1] : null;
   const message = formattedSum === null ? `Здравствуйте! Интересуют крафт-пакеты: ${product.name}.` : [
     'Здравствуйте! Хочу заказать крафт-пакеты.', `Пакет: ${product.name}`, `Количество: ${formatNumber(quantity)} шт`,
     `Цена по сайту: ${formattedUnit} сом/шт (${tier.name})`, `Сумма: ${formattedSum} сом`,
@@ -59,8 +58,7 @@ export function OrderCalculator({ products, sales: {phone, phoneHref, phoneLabel
 
   return <>
     <div className="pgrid">
-      {tiers.map(({name,range},i) => <article key={name} aria-current={validQuantity && i === tierIndex ? 'true' : undefined} className={`tier rv${i === 2 ? ' best' : ''}${validQuantity && i === tierIndex ? ' on' : ''}`} style={{ '--dl': `${i * .08}s` } as CSSProperties}>
-        {i === 2 && <span className="badge">Лучшая цена</span>}
+      {tiers.map(({name,range},i) => <article key={name} aria-current={validQuantity && i === tierIndex ? 'true' : undefined} className={`tier rv${validQuantity && i === tierIndex ? ' on' : ''}`} style={{ '--dl': `${i * .08}s` } as CSSProperties}>
         <div className="tn">{name}</div><div className="tq">{range}</div>
         <ul>{products.map(p => <li key={p.id}>{p.shortName}<b>{formatNumber(p.prices[i], 1)} сом</b></li>)}</ul>
       </article>)}
@@ -91,7 +89,7 @@ export function OrderCalculator({ products, sales: {phone, phoneHref, phoneLabel
         <div className="rt1"><span>Уровень цены: <b>{validQuantity ? tier.name : '—'}</b></span><span>{validQuantity && `${formattedUnit} сом/шт`}</span></div>
         <div className="sum" role="status">{formattedSum !== null ? <><AnimatedSum value={sum!} formatted={formattedSum} /> сом</> : 'от 300 шт'}</div>
         <div className="per">{validQuantity ? `${product.name} × ${formatNumber(quantity)} шт` : quantity < minimum ? 'Минимальный заказ — 300 пакетов' : 'Введите целое количество в допустимом диапазоне'}</div>
-        <div className="nx">{validQuantity && (nextTier ? `До цены «${nextTier.name}» осталось ${formatNumber(nextTier.min - quantity)} шт — тогда пакет будет стоить ${formatNumber(product.prices[tierIndex + 1], 1)} сом вместо ${formattedUnit} сом.` : 'Лучшая цена. Готовы обсудить долгосрочное сотрудничество.')}</div>
+        <div className="nx">{validQuantity && (tierIndex === 0 ? `До оптовой цены осталось ${formatNumber(tiers[1].min - quantity)} шт — тогда пакет будет стоить ${formatNumber(product.prices[1], 1)} сом вместо ${formattedUnit} сом.` : 'Готовы обсудить долгосрочное сотрудничество.')}</div>
         <a data-wa="calculator" className="btn b-lime" href={whatsappHref(message,phone)} target="_blank" rel="noreferrer">{validQuantity ? 'Заказать в WhatsApp' : 'Уточнить в WhatsApp'}</a>
         <div className="note">Предварительный расчёт. Итоговую сумму подтвердит отдел продаж: <a href={phoneHref}>{phoneLabel}</a>.</div>
       </div>
