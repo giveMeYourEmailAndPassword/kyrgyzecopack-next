@@ -1,0 +1,145 @@
+.range,
+.chartTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 16px;
+}
+
+.range label,
+.chartTools label {
+  margin: 0;
+}
+
+.range button {
+  margin: 0;
+  min-height: 45px;
+}
+
+.chartTools {
+  margin-bottom: 16px;
+}
+
+.chartTools select {
+  min-height: 42px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #aab9aa;
+  border-radius: 9px;
+  background: #fff;
+  color: #122019;
+  font: 400 16px/1.45 var(--b);
+}
+
+.readout {
+  flex: 1 1 16rem;
+  min-height: 3rem;
+  align-content: center;
+  padding: 8px 12px;
+  background: #f0f4ef;
+  border-radius: 9px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.graph {
+  --plot-height: 155px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.axis {
+  height: var(--plot-height);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+  color: #58645d;
+}
+
+.graphScroll {
+  overflow-x: auto;
+}
+
+.columns {
+  display: grid;
+}
+
+.column {
+  min-width: 0;
+}
+
+.point {
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  width: 100%;
+  height: var(--plot-height);
+  padding: 0;
+  border: 0;
+  border-block: 1px solid #cbd8ca;
+  border-radius: 0;
+  background: #f8faf7;
+  cursor: pointer;
+}
+
+.point[data-coverage='future'],
+.point[data-coverage='unavailable'] {
+  background: #e9ede8;
+}
+
+.point[data-coverage='partial'] {
+  background: repeating-linear-gradient(135deg, #f8faf7 0 5px, #e9ede8 5px 8px);
+}
+
+.point[data-active='true'] {
+  outline: 1px solid #73927d;
+  outline-offset: -1px;
+}
+
+.point:focus-visible {
+  outline: 2px solid #0c3220;
+  outline-offset: -2px;
+}
+
+.bar {
+  width: 70%;
+  min-height: 2px;
+  border-radius: 3px 3px 0 0;
+  background: #367850;
+}
+
+.point[data-active='true'] .bar {
+  background: #0c3220;
+}
+
+.tick {
+  display: block;
+  width: max-content;
+  height: 1.5rem;
+  color: #58645d;
+  pointer-events: none;
+}
+
+.help {
+  color: #58645d;
+  font-size: 14px;
+}
+
+.tableDetails {
+  margin-top: 14px;
+}
+
+.tableDetails summary {
+  width: fit-content;
+  cursor: pointer;
+  color: #1d5d3b;
+  font-weight: 600;
+}
+
+.tableDetails table {
+  margin-top: 10px;
+}
