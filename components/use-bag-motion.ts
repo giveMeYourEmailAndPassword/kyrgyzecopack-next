@@ -154,6 +154,5 @@ export function useBagCamera() {
     move(x, y);
   }
 
-  function changeSize() { if (!preference.current?.matches) camera.current.yawSpeed += 8; }
-  return { surface, controls: { ...drag, onKeyDown, tabIndex: 0 }, aim, viewIndex, changeSize };
+  return { surface, controls: { ...drag, onKeyDown, tabIndex: 0 }, aim, viewIndex };
 }

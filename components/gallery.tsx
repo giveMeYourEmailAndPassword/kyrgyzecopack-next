@@ -2,20 +2,21 @@
 
 import { useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 
-type Group = 'handles' | 'plain';
-const filters: { id: Group; title: string }[] = [{ id: 'handles', title: 'С ручками' }, { id: 'plain', title: 'Без ручек' }];
+import type { Product } from '../lib/catalog';
 
-export function ProductGallery({ images }: { images: Record<Group, {src:string; label:string}[]> }) {
-  const [group, setGroup] = useState<Group>('handles');
+export function ProductGallery({ catalog }: { catalog: Product[] }) {
+  const [selected, setSelected] = useState('');
   const [active, setActive] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const photos = images[group];
-  const description = group === 'handles' ? 'с ручками' : 'без ручек';
-  const current = photos[active];
+  const albums = catalog.filter(product => product.photos.length > 0);
+  const product = albums.find(item => item.id === selected) ?? albums[0];
+  if (!product) return <div className="head rv"><div><div className="tag"><i/>Фото пакетов</div><h2>Пакеты крупным планом</h2><p className="lead">Фотографий пока нет.</p></div></div>;
+  const { photos, name } = product;
+  const current = photos[active] ?? photos[0];
 
   function move(direction: number) {
-    setActive((index) => (index + direction + photos.length) % photos.length);
+    setActive(index => ((index >= photos.length ? 0 : index) + direction + photos.length) % photos.length);
   }
 
   function handleKeys(event: KeyboardEvent<HTMLDialogElement>) {
@@ -32,23 +33,23 @@ export function ProductGallery({ images }: { images: Record<Group, {src:string; 
 
   return <>
     <div className="head rv">
-      <div><div className="tag"><i />Фото пакетов</div><h2>Пакеты крупным планом</h2><p className="lead">Плотная крафт-бумага 115 г/м², аккуратные сгибы и устойчивое прямоугольное дно. Нажмите на фото, чтобы увеличить.</p></div>
-      <div role="group" aria-label="Виды фотографий" className="gtabs">
-        {filters.map(({ id, title }) => <button key={id} type="button" aria-pressed={group === id} onClick={() => setGroup(id)} className={group === id ? 'on' : undefined}>{title}</button>)}
-      </div>
+      <div><div className="tag"><i />Фото пакетов</div><h2>Пакеты крупным планом</h2><p className="lead">Выберите товар и нажмите на фото, чтобы увеличить.</p></div>
+      {albums.length > 1 && <div role="group" aria-label="Фотографии по товарам" className="gtabs">
+        {albums.map(({ id, shortName }) => <button key={id} type="button" aria-pressed={product.id === id} onClick={() => { setSelected(id); setActive(0); }} className={product.id === id ? 'on' : undefined}>{shortName}</button>)}
+      </div>}
     </div>
-    <div className="rv"><div key={group} className="gal on">
-      {photos.map(({ src, label }, i) => <button key={src} type="button" onClick={(event) => openPhoto(event, i)} aria-label={`Открыть фото: ${label}`}>
-        <img src={src} alt={`Крафт-пакет ${description}: ${label.toLowerCase()}`} width="560" height="560" loading="lazy" decoding="async" />
+    <div className="rv"><div key={product.id} className="gal on">
+      {photos.map(({ id, src, label }, i) => <button key={id} type="button" onClick={(event) => openPhoto(event, i)} aria-label={`Открыть фото: ${label}`}>
+        <img src={src} alt={`${name}: ${label}`} width="560" height="560" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
         <span>{label}</span>
       </button>)}
     </div></div>
     <dialog ref={dialog} aria-labelledby="photo-caption" onKeyDown={handleKeys} onClose={() => trigger.current?.focus()} onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }} className="lb">
-      <img src={current.src} alt={`Крафт-пакет ${description}: ${current.label.toLowerCase()}`} loading="lazy" />
+      <img src={current.src} alt={`${name}: ${current.label}`} loading="lazy" referrerPolicy="no-referrer" />
       <button autoFocus type="button" aria-label="Закрыть фото" onClick={() => dialog.current?.close()} className="x">×</button>
-      <button type="button" aria-label="Предыдущее фото" onClick={() => move(-1)} className="pv">‹</button>
-      <button type="button" aria-label="Следующее фото" onClick={() => move(1)} className="nx2">›</button>
-      <p id="photo-caption" aria-live="polite">{current.label} · {description}</p>
+      {photos.length > 1 && <><button type="button" aria-label="Предыдущее фото" onClick={() => move(-1)} className="pv">‹</button>
+      <button type="button" aria-label="Следующее фото" onClick={() => move(1)} className="nx2">›</button></>}
+      <p id="photo-caption" aria-live="polite">{current.label} · {name}</p>
     </dialog>
   </>;
 }

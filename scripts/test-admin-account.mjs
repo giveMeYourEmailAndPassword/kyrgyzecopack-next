@@ -24,6 +24,8 @@ try {
   process.env.ECOPACK_DATABASE_URL = `postgres://authcheck@localhost/postgres?host=${encodeURIComponent(directory)}&port=5432`;
   sql = db();
   await sql.unsafe(await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8')).simple();
+  // The deployed database already allowed a custom username before this migration.
+  await sql`ALTER TABLE eco_admin ADD COLUMN username text NOT NULL DEFAULT 'admin'`;
   const migration = await readFile(new URL('../db/admin-account.sql', import.meta.url), 'utf8');
   const bootstrapPassword = randomBytes(36).toString('base64url');
   const salt = randomBytes(16).toString('hex');

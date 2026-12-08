@@ -15,12 +15,10 @@ export default async function Editor({searchParams}:{searchParams:Promise<{group
     <form className={styles.panel} action={publish}><h2>{group.title}</h2>
       {params.status==='saved'&&<p role="status" className={styles.success}>Изменения опубликованы.</p>}
       {params.status==='invalid'&&<p role="alert" className={styles.error}>Проверьте значение{badField?' поля «'+badField.label+'»':''}.</p>}
-      {params.status==='prices'&&<p role="alert" className={styles.error}>Оптовая цена не должна быть выше предыдущей ступени.</p>}
       {params.status==='conflict'&&<p role="alert" className={styles.error}>Контент уже изменился. Показана свежая версия; проверьте её перед публикацией.</p>}
-      {group.id==='faq'&&<p className={styles.muted}>Подстановки: {'{phone} — телефон, {minPrice} и {maxPrice} — цены каталога.'}</p>}
-      {group.id.startsWith('photo-')&&<p className={styles.muted}>Укажите HTTPS-ссылку на изображение или файл из /assets/.</p>}
+      {group.id==='faq'&&<p className={styles.muted}>Подстановки: {'{phone} — телефон, {minPrice} и {maxPrice} — цены каталога, {density} — данные о плотности.'}</p>}
       <input type="hidden" name="group" value={group.id}/><input type="hidden" name="version" value={version}/>
-      {group.fields.map(f=><label key={f.key}>{f.label}{f.kind==='long'?<textarea name={f.key} required maxLength={3000} defaultValue={values[f.key]}/>:<input name={f.key} required defaultValue={values[f.key]} type={f.kind==='price'?'number':'text'} min={f.kind==='price'?0.1:undefined} max={f.kind==='price'?100000:undefined} step={f.kind==='price'?0.1:undefined} maxLength={f.kind==='image'?1500:180} />}</label>)}
+      {group.fields.map(f=><label key={f.key}>{f.label}{f.kind==='long'?<textarea name={f.key} required maxLength={3000} defaultValue={values[f.key]}/>:<input name={f.key} required defaultValue={values[f.key]} maxLength={180} />}</label>)}
       <button className={styles.primary}>Опубликовать</button>
     </form></div></>;
 }

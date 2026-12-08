@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "node --env-file-if-exists=.env.local scripts/setup-db.mjs --migrate-only && next start",
     "db:setup": "node --env-file-if-exists=.env.local scripts/setup-db.mjs",
     "check": "tsc --noEmit"
   },

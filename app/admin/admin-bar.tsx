@@ -1,6 +1,10 @@
 import { signOut } from './auth';
 import styles from './admin.module.css';
 
-export function AdminBar({active}:{active:'stats'|'content'}) {
-  return <div className={styles.bar}><b>Кыргыз Эко Пак · Управление</b><div role="navigation" aria-label="Разделы админки"><a href="/admin" aria-current={active==='stats'?'page':undefined}>Статистика</a><a href="/admin/content" aria-current={active==='content'?'page':undefined}>Контент</a><a href="/">На сайт</a><form action={signOut}><button>Выйти</button></form></div></div>;
+const sections = [['stats', '/admin', 'Статистика'], ['content', '/admin/content', 'Контент'],
+  ['products', '/admin/products', 'Товары'], ['account', '/admin/account', 'Аккаунт']] as const;
+
+export function AdminBar({active}:{active:typeof sections[number][0]}) {
+  return <div className={styles.bar}><b>Кыргыз Эко Пак · Управление</b><div role="navigation" aria-label="Разделы админки">{sections.map(([id, href, label]) =>
+    <a key={id} href={href} aria-current={active===id?'page':undefined}>{label}</a>)}<a href="/">На сайт</a><form action={signOut}><button>Выйти</button></form></div></div>;
 }

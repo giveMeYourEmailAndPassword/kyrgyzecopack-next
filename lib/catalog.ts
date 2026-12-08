@@ -1,26 +1,29 @@
-export type ProductId = 'small' | 'plain' | 'medium' | 'large';
+export type ProductPhoto = { id: string; label: string; src: string; main: boolean };
 
 export type Product = {
-  id: ProductId;
+  id: string;
   name: string;
   shortName: string;
   height: number;
   width: number;
   depth: number;
-  handles: boolean;
+  material: string;
+  density: number;
+  handles: string;
   prices: readonly [number, number];
   description: string;
   use: string;
+  photos: ProductPhoto[];
 };
 
-const handled = 'Крафт-бумага 115 г/м², кручёные бумажные ручки';
+export function canModel(product: Pick<Product, 'material' | 'handles'>) {
+  return /^крафт[- ]бумага$/i.test(product.material)
+    && (!product.handles || /^круч[её]ные бумажные$/i.test(product.handles));
+}
 
-export const products: readonly Product[] = [
-  { id: 'small', name: 'Маленький с ручками', shortName: 'Маленький', height: 280, width: 240, depth: 140, handles: true, prices: [10.2, 9.5], description: handled, use: 'Кофейни, кондитерские, косметика, аксессуары и подарки.' },
-  { id: 'plain', name: 'Маленький без ручек', shortName: 'Маленький без ручек', height: 280, width: 240, depth: 140, handles: false, prices: [9.2, 8.5], description: 'Крафт-бумага 115 г/м², устойчивое прямоугольное дно', use: 'Фастфуд, выпечка, еда навынос и доставка.' },
-  { id: 'medium', name: 'Средний с ручками', shortName: 'Средний', height: 350, width: 260, depth: 150, handles: true, prices: [10.5, 9.8], description: handled, use: 'Магазины одежды, бутики, книжные, аптеки и ланч-боксы.' },
-  { id: 'large', name: 'Большой с ручками', shortName: 'Большой', height: 370, width: 310, depth: 180, handles: true, prices: [10.8, 10.1], description: handled, use: 'Доставка еды, супермаркеты, обувь и крупные покупки.' },
-];
+export function mainPhoto(product: Product) {
+  return product.photos.find(photo => photo.main) ?? product.photos[0];
+}
 
 export const tiers = [
   { name: 'Розница', range: 'от 300 до 2 999 шт', min: 300 },
@@ -31,6 +34,8 @@ export type Sales = { phone: string; phoneLabel: string; phoneHref: string; inst
 
 const integerFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
 const decimalFormat = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const priceFormat = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+export function formatPrice(value: number) { return priceFormat.format(value); }
 
 export function formatNumber(value: number, precision = 0): string {
   if (precision === 0) return integerFormat.format(value);
@@ -38,7 +43,7 @@ export function formatNumber(value: number, precision = 0): string {
   return value.toLocaleString('ru-RU', { minimumFractionDigits: precision, maximumFractionDigits: precision });
 }
 
-export function dimensions({ height, width, depth }: Product): string {
+export function dimensions({ height, width, depth }: Pick<Product, 'height' | 'width' | 'depth'>): string {
   return `${height}×${width}×${depth}`;
 }
 
