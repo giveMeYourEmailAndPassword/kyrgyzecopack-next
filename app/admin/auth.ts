@@ -7,8 +7,8 @@ import { after } from 'next/server';
 import { z } from 'zod';
 import {
   allowAdminAttempt, changeAdminPassword, createAdminSession, getAdminCredentials, isActiveAdminSession,
-  isAdminToken, isCurrentPassword, isNewPassword, issueEmailVerification, issuePasswordRecovery,
-  passwordMatches, resetAdminPassword, revokeAdminSession, tokenDigest, verifyAdminEmail,
+  isAdminToken, isCurrentPassword, isNewPassword, issuePasswordRecovery,
+  passwordMatches, resetAdminPassword, revokeAdminSession, saveAdminEmail, tokenDigest, verifyAdminEmail,
 } from '../../lib/admin-account';
 import { adminMailConfig, sendAdminLink } from '../../lib/admin-mail';
 import { readAdminSessionDigest, writeAdminSession } from '../../lib/admin-session';
@@ -71,16 +71,16 @@ export async function changePassword(form: FormData) {
   redirect('/admin?error=password-changed');
 }
 
-export async function requestEmailVerification(form: FormData) {
+export async function saveRecoveryEmail(form: FormData) {
   const { account, session } = await reauthenticate(form.get('currentPassword'));
   const email = readEmail(form.get('email'));
   if (!email) redirect('/admin/account?error=email');
   const mail = adminMailConfig();
-  if (!mail) redirect('/admin/account?error=mail-config');
-  const token = await issueEmailVerification(account, session, email);
-  if (!token) redirect('/admin');
+  const saved = await saveAdminEmail(account, session, email, mail !== null);
+  if (!saved) redirect('/admin');
+  if (!mail || !saved.token) redirect('/admin/account?status=email-saved');
   try {
-    await sendAdminLink(mail, 'verify', email, token);
+    await sendAdminLink(mail, 'verify', email, saved.token);
   } catch {
     console.error('Не удалось отправить подтверждение почты администратора.');
     redirect('/admin/account?error=mail-delivery');

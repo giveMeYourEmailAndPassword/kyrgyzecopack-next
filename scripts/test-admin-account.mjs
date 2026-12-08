@@ -5,9 +5,9 @@ import { randomBytes, scryptSync } from 'node:crypto';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
-  allowAdminAttempt, changeAdminPassword, createAdminSession, getAdminCredentials, isActiveAdminLink,
-  isActiveAdminSession, issueEmailVerification, issuePasswordRecovery, passwordMatches,
-  resetAdminPassword, revokeAdminSession, tokenDigest, verifyAdminEmail,
+  allowAdminAttempt, changeAdminPassword, createAdminSession, getAdminCredentials, getAdminEmailSettings,
+  isActiveAdminLink, isActiveAdminSession, issuePasswordRecovery, passwordMatches, resetAdminPassword,
+  revokeAdminSession, saveAdminEmail, tokenDigest, verifyAdminEmail,
 } from '../lib/admin-account.ts';
 import { db } from '../lib/db.ts';
 
@@ -33,6 +33,10 @@ try {
     VALUES (1, 'custom-admin', ${salt}, ${scryptSync(bootstrapPassword, salt, 64).toString('hex')})`;
   await sql.unsafe(migration).simple();
   await sql.unsafe(migration).simple();
+  await sql`INSERT INTO eco_admin_links (digest,purpose,email,expires_at)
+    VALUES ('legacy-verify','verify-email','legacy@example.com', now()+interval '1 hour')`;
+  await sql.unsafe(await readFile(new URL('../db/admin-pending-email.sql', import.meta.url), 'utf8')).simple();
+  assert.deepEqual({ ...await getAdminEmailSettings() }, { email: null, pending: 'legacy@example.com' });
 
   const tries = await Promise.all(Array.from({ length: 12 }, () => allowAdminAttempt('scope', 3, 600)));
   assert.equal(tries.filter(Boolean).length, 3, 'parallel attempts cannot overrun a limit');
@@ -61,14 +65,25 @@ try {
 
   const firstEmail = 'First@example.com';
   const secondEmail = 'Second@example.com';
-  const verification = await issueEmailVerification(current, currentSession, firstEmail);
+  assert.equal(await saveAdminEmail(current, session, firstEmail, false), null, 'a revoked session cannot save a pending address');
+  assert.deepEqual(await saveAdminEmail(current, currentSession, firstEmail, false), { token: null });
+  assert.deepEqual({ ...await getAdminEmailSettings() }, { email: null, pending: firstEmail });
+  assert.equal(await issuePasswordRecovery(firstEmail), null, 'an address saved before mail setup is not usable for recovery');
+  const { token: verification } = await saveAdminEmail(current, currentSession, firstEmail, true);
+  assert.ok(verification);
   assert.equal(await issuePasswordRecovery(firstEmail), null, 'unconfirmed addresses cannot receive recovery links');
   assert.equal(await resetAdminPassword(verification, 'must-not-change'), false, 'a verification link cannot reset a password');
   const verified = await Promise.all([verifyAdminEmail(verification), verifyAdminEmail(verification)]);
   assert.equal(verified.filter(Boolean).length, 1, 'confirmation is single-use under concurrent submissions');
+  assert.deepEqual({ ...await getAdminEmailSettings() }, { email: firstEmail, pending: null });
   const firstRecovery = await issuePasswordRecovery(firstEmail.toLowerCase());
   assert.equal(firstRecovery.email, firstEmail, 'deliver to the stored address, not the supplied value');
-  const replacement = await issueEmailVerification(current, currentSession, secondEmail);
+  const { token: abandoned } = await saveAdminEmail(current, currentSession, 'abandoned@example.com', true);
+  assert.deepEqual(await saveAdminEmail(current, currentSession, secondEmail, false), { token: null });
+  assert.equal(await verifyAdminEmail(abandoned), false, 'replacing a pending address invalidates its old link');
+  assert.deepEqual({ ...await getAdminEmailSettings() }, { email: firstEmail, pending: secondEmail });
+  const { token: replacement } = await saveAdminEmail(current, currentSession, secondEmail, true);
+  assert.ok(replacement);
   assert.equal(await issuePasswordRecovery(secondEmail), null);
   assert.equal((await issuePasswordRecovery(firstEmail)).email, firstEmail, 'the confirmed address remains usable while a change is pending');
   assert.equal(await verifyAdminEmail(replacement), true);

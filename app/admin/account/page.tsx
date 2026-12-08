@@ -2,7 +2,7 @@ import { getAdminEmailSettings, passwordMaxLength, passwordMinLength } from '../
 import { adminMailConfig } from '../../../lib/admin-mail';
 import { requireAdmin } from '../../../lib/admin-session';
 import { AdminBar } from '../admin-bar';
-import { changePassword, requestEmailVerification } from '../auth';
+import { changePassword, saveRecoveryEmail } from '../auth';
 import styles from '../admin.module.css';
 import { CurrentPasswordField, NewPasswordFields } from '../password-fields';
 
@@ -11,8 +11,7 @@ const errors: Record<string, string> = {
   'current-password': 'Текущий пароль неверен.',
   'new-password': `Введите новый пароль от ${passwordMinLength} до ${passwordMaxLength} символов, отличный от текущего, и повторите его.`,
   email: 'Укажите корректный адрес электронной почты.',
-  'mail-config': 'Почтовая служба не настроена. Подтверждение адреса недоступно.',
-  'mail-delivery': 'Не удалось отправить письмо. Попробуйте ещё раз.',
+  'mail-delivery': 'Адрес сохранён, но не удалось отправить письмо. Попробуйте ещё раз.',
 };
 
 export default async function AdminAccount({ searchParams }: { searchParams: Promise<{ error?: string; status?: string }> }) {
@@ -25,6 +24,7 @@ export default async function AdminAccount({ searchParams }: { searchParams: Pro
     <h1>Аккаунт администратора</h1>
     {error && <p role="alert" className={styles.error}>{error}</p>}
     {params.status === 'verification-sent' && <p role="status" className={styles.success}>Письмо отправлено. Откройте ссылку в письме и подтвердите адрес.</p>}
+    {params.status === 'email-saved' && <p role="status" className={styles.success}>Адрес сохранён. Для восстановления пароля его нужно подтвердить.</p>}
     <section className={styles.panel}>
       <h2>Пароль</h2>
       <p>После смены пароля все сеансы администрирования завершатся.</p>
@@ -38,14 +38,13 @@ export default async function AdminAccount({ searchParams }: { searchParams: Pro
       <h2>Почта для восстановления</h2>
       {settings?.email ? <p>Подтверждённый адрес: <strong>{settings.email}</strong></p> : <p>Подтверждённого адреса пока нет.</p>}
       {settings?.pending && <p>Ожидает подтверждения: <strong>{settings.pending}</strong></p>}
-      {!mailReady ? <p>Почтовая служба не настроена. Подтверждение адреса недоступно.</p> : <>
-        <p>Для восстановления пароля используется только подтверждённый адрес.</p>
-        <form action={requestEmailVerification}>
-          <label>Новый адрес электронной почты<input type="email" name="email" autoComplete="email" required maxLength={254} /></label>
-          <CurrentPasswordField />
-          <button className={styles.primary}>Отправить письмо для подтверждения</button>
-        </form>
-      </>}
+      <p>Для восстановления пароля используется только подтверждённый адрес.</p>
+      {!mailReady && <p>Адрес можно сохранить сейчас. После настройки отправки писем вернитесь сюда и отправьте подтверждение.</p>}
+      <form action={saveRecoveryEmail}>
+        <label>Адрес электронной почты<input type="email" name="email" autoComplete="email" defaultValue={settings?.pending ?? ''} required maxLength={254} /></label>
+        <CurrentPasswordField />
+        <button className={styles.primary}>{mailReady ? 'Сохранить и отправить подтверждение' : 'Сохранить адрес'}</button>
+      </form>
     </section>
   </>;
 }

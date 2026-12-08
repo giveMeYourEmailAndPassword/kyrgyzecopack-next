@@ -8,7 +8,7 @@ try {
   await db.begin(async tx => {
     await tx`SELECT pg_advisory_xact_lock(157681220)`;
     await tx`CREATE TABLE IF NOT EXISTS eco_schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())`;
-    for (const name of ['schema', 'admin-account', 'catalog', 'analytics']) {
+    for (const name of ['schema', 'admin-account', 'catalog', 'analytics', 'admin-pending-email']) {
       const added = await tx`INSERT INTO eco_schema_migrations (name) VALUES (${name}) ON CONFLICT DO NOTHING RETURNING name`;
       if (added.length) await tx.unsafe(await readFile(new URL(`../db/${name}.sql`, import.meta.url), 'utf8'));
     }

@@ -109,19 +109,20 @@ export async function changeAdminPassword(previous: Credentials, session: string
 
 export async function getAdminEmailSettings() {
   const [account] = await db()<{ email: string | null; pending: string | null }[]>`
-    SELECT email, (SELECT email FROM eco_admin_links WHERE purpose='verify-email' AND expires_at > now()) AS pending
-    FROM eco_admin WHERE id=1`;
+    SELECT email, pending_email AS pending FROM eco_admin WHERE id=1`;
   return account;
 }
 
-export async function issueEmailVerification(previous: Credentials, session: string, email: string) {
-  const token = newAdminToken();
+export async function saveAdminEmail(previous: Credentials, session: string, email: string, sendVerification: boolean) {
+  const token = sendVerification ? newAdminToken() : null;
   return db().begin(async tx => {
     if (!await lockAuthorizedAccount(tx, previous, session)) return null;
-    await tx`DELETE FROM eco_admin_links WHERE purpose='verify-email' OR expires_at <= now()`;
-    await tx`INSERT INTO eco_admin_links (digest, purpose, email, expires_at)
+    await tx`UPDATE eco_admin SET pending_email=${email} WHERE id=1`;
+    await tx`DELETE FROM eco_admin_links WHERE expires_at <= now()
+      OR (purpose='verify-email' AND (email<>${email} OR ${sendVerification}))`;
+    if (token) await tx`INSERT INTO eco_admin_links (digest, purpose, email, expires_at)
       VALUES (${tokenDigest(token)}, 'verify-email', ${email}, now() + interval '24 hours')`;
-    return token;
+    return { token };
   });
 }
 
@@ -155,7 +156,7 @@ export async function verifyAdminEmail(token: string) {
     if (!await lockAccount(tx)) return false;
     const link = await consumeLink(tx, 'verify-email', token);
     if (!link) return false;
-    await tx`UPDATE eco_admin SET email=${link.email} WHERE id=1`;
+    await tx`UPDATE eco_admin SET email=${link.email}, pending_email=NULL WHERE id=1`;
     await tx`DELETE FROM eco_admin_links WHERE purpose='reset-password'`;
     return true;
   });
